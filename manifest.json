@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Screenshot",
+  "version": "1.0.0",
+  "description": "Capture a selected area, the visible area, or the full page. Copies to the clipboard, with an option to save.",
+  "permissions": ["activeTab", "scripting"],
+  "background": { "service_worker": "background.js" },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "Take a screenshot",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" },
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "area": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Capture selected area"
+    },
+    "visible": { "description": "Capture visible area" },
+    "full": { "description": "Capture full page" }
+  }
+}
