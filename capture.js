@@ -191,7 +191,9 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  function toast(blob, title, note) {
+  const copy = blob => navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+
+  function toast(blob, title, note, offerCopy = false) {
     toastHost?.remove();
     const [host, root] = mount('right:16px;bottom:16px;');
     toastHost = host;
@@ -200,7 +202,8 @@
       .text { display: flex; flex-direction: column; gap: 2px; }
       .note { color: #59636e; }
       button { border: 0; border-radius: 6px; font: inherit; cursor: pointer; }
-      .save { padding: 6px 14px; background: #1a73e8; color: #fff; font-weight: 600; }
+      .save, .copy { padding: 6px 14px; background: #1a73e8; color: #fff; font-weight: 600; }
+      .copy { background: rgba(26,115,232,.12); color: #1a73e8; }
       .close { width: 28px; height: 28px; background: none; color: inherit; font-size: 18px; line-height: 1; }
       .close:hover { background: rgba(0,0,0,.08); }
       [hidden] { display: none !important; }
@@ -208,18 +211,24 @@
         .card { background: #2d2e30; color: #e8eaed; }
         .note { color: #9aa0a6; }
         .save { background: #8ab4f8; color: #202124; }
+        .copy { background: rgba(138,180,248,.16); color: #8ab4f8; }
         .close:hover { background: rgba(255,255,255,.1); }
       }
     </style>
     <div class="card" role="status">
       <div class="text"><strong></strong><span class="note"></span></div>
+      <button class="copy">Copy</button>
       <button class="save">Save</button>
       <button class="close" aria-label="Close">×</button>
     </div>`;
-    root.querySelector('strong').textContent = title;
+    const titleEl = root.querySelector('strong');
     const noteEl = root.querySelector('.note');
-    noteEl.textContent = note || '';
-    noteEl.hidden = !note;
+    const setNote = text => {
+      noteEl.textContent = text || '';
+      noteEl.hidden = !text;
+    };
+    titleEl.textContent = title;
+    setNote(note);
 
     let timer;
     const close = () => {
@@ -233,6 +242,19 @@
       save(blob);
       close();
     };
+    // Clicking gives the page focus, which the clipboard needs.
+    const copyButton = root.querySelector('.copy');
+    copyButton.hidden = !offerCopy;
+    copyButton.onclick = async () => {
+      try {
+        await copy(blob);
+        titleEl.textContent = 'Screenshot copied to clipboard';
+        copyButton.hidden = true;
+        setNote('');
+      } catch (e) {
+        setNote(`Copy failed: ${e.message}`);
+      }
+    };
     root.querySelector('.close').onclick = close;
     timer = setTimeout(close, 8000);
     host.addEventListener('mouseenter', () => clearTimeout(timer));
@@ -242,11 +264,13 @@
   async function finish({ cv, note }) {
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
     if (!blob) return toast(null, 'Screenshot failed', 'The image is too large.');
+    // The clipboard rejects writes from an unfocused page, and focus can take a moment to come back from the popup or toolbar.
+    if (!document.hasFocus()) await new Promise(r => { addEventListener('focus', r, { once: true }); setTimeout(r, 1500); });
     try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      await copy(blob);
       toast(blob, 'Screenshot copied to clipboard', note);
     } catch {
-      toast(blob, "Couldn't copy to the clipboard", note || 'Save it as a file instead.');
+      toast(blob, "Couldn't copy to the clipboard", note || 'Click Copy to try again, or save it as a file.', true);
     }
   }
 
