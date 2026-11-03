@@ -5,12 +5,12 @@
 <style>
   :root { color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --hover: rgba(0,0,0,.06); --bg: #fff; }
   @media (prefers-color-scheme: dark) { :root { --fg: #e6e6e6; --muted: #9aa0a6; --hover: rgba(255,255,255,.08); --bg: #202124; } }
-  body { margin: 0; padding: 6px; width: 230px; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
+  body { margin: 0; padding: 6px; width: max-content; min-width: 230px; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
   h1 { margin: 6px 10px 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
-  button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
   button:hover, button:focus-visible { background: var(--hover); outline: none; }
   svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-  kbd { margin-left: auto; color: var(--muted); font: 11px system-ui, sans-serif; }
+  kbd { margin-left: auto; padding-left: 16px; color: var(--muted); font: 11px system-ui, sans-serif; }
   #error { margin: 6px 10px; color: #d93025; }
   #error:empty { display: none; }
 </style>
