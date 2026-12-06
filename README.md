@@ -49,3 +49,7 @@ Only the area capture has a default shortcut. To change it or set shortcuts for 
 
 - `activeTab`: lets the extension capture the tab you invoke it on.
 - `scripting`: injects `capture.js` into that tab on demand.
+
+## License
+
+[MIT](LICENSE)
